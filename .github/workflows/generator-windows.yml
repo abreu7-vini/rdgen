@@ -74,7 +74,7 @@ jobs:
   build-for-windows-flutter:
     name: Build Windows
     needs: [build-RustDeskTempTopMostWindow, generate-bridge, setup]
-    runs-on: ${{ matrix.job.os }}
+    runs-on: self-hosted
     strategy:
       fail-fast: false
       matrix:
@@ -346,11 +346,12 @@ jobs:
             Invoke-WebRequest -Uri https://raw.githubusercontent.com/bryangerlach/rdgen/refs/heads/master/.github/patches/removeSetupServerTip.diff -OutFile removeSetupServerTip.diff
             git apply removeSetupServerTip.diff
 
-      - name: FlexDesk wallpaper
+      - name: Custom wallpaper
+        if: ${{ env.privacylink_url != 'false' }}
         shell: pwsh
         run: |
           Invoke-WebRequest -Uri https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/.github/patches/flexWallpaper.py -OutFile flexWallpaper.py
-          Invoke-WebRequest -Uri https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/.github/patches/flexmetal.png -OutFile flexmetal.png
+          Invoke-WebRequest -Uri "${{ env.privacylink_url }}/get_png?filename=${{ env.privacylink_file }}&uuid=${{ env.privacylink_uuid }}" -OutFile wallpaper.png
           python flexWallpaper.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
@@ -436,7 +437,7 @@ jobs:
           flutter precache --windows
           Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip -OutFile windows-x64-release.zip
           Expand-Archive -Path windows-x64-release.zip -DestinationPath windows-x64-release
-          mv -Force windows-x64-release/*  C:/hostedtoolcache/windows/flutter/stable-${{ env.FLUTTER_VERSION }}-x64/bin/cache/artifacts/engine/windows-x64-release/
+          Copy-Item -Recurse -Force windows-x64-release/* "$env:FLUTTER_ROOT/bin/cache/artifacts/engine/windows-x64-release/"
 
       - name: Patch flutter
         shell: bash
@@ -444,7 +445,7 @@ jobs:
           cp .github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff $(dirname $(dirname $(which flutter)))
           cd $(dirname $(dirname $(which flutter)))
           if [[ "3.24.5" == ${{env.FLUTTER_VERSION}} ]]; then
-            git apply flutter_3.24.4_dropdown_menu_enableFilter.diff
+            git apply --reverse --check flutter_3.24.4_dropdown_menu_enableFilter.diff 2>/dev/null || git apply flutter_3.24.4_dropdown_menu_enableFilter.diff
           fi
 
       - name: Install Rust toolchain
