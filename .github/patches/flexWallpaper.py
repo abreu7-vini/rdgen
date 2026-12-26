@@ -21,13 +21,13 @@ swap('''        if !Self::need_remove() {
 swap('''        Self::set_wallpaper(None)?;
 ''', '''        // Public folder: readable by the user even when written by SYSTEM
         let dir = std::env::var("PUBLIC").unwrap_or_else(|_| "C:\\\\Users\\\\Public".to_owned());
-        let image = format!("{}\\\\flexdesk-wallpaper.png", dir);
-        if let Err(e) = std::fs::write(&image, include_bytes!("flexmetal.png")) {
+        let image = format!("{}\\\\{}-wallpaper.png", dir, crate::get_app_name());
+        if let Err(e) = std::fs::write(&image, include_bytes!("wallpaper.png")) {
             log::warn!("Failed to write wallpaper: {:?}", e);
         }
         Self::set_wallpaper(Some(image))?;
 ''')
 
 open(PATH, "w", encoding="utf-8", newline="").write(src.replace("\n", nl))
-shutil.copy("flexmetal.png", "src/platform/flexmetal.png")
-print("FlexDesk wallpaper patch applied")
+shutil.copy("wallpaper.png", "src/platform/wallpaper.png")
+print("Custom wallpaper patch applied")
