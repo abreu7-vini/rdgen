@@ -346,6 +346,14 @@ jobs:
             Invoke-WebRequest -Uri https://raw.githubusercontent.com/bryangerlach/rdgen/refs/heads/master/.github/patches/removeSetupServerTip.diff -OutFile removeSetupServerTip.diff
             git apply removeSetupServerTip.diff
 
+      - name: FlexDesk wallpaper
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/.github/patches/flexWallpaper.py -OutFile flexWallpaper.py
+          Invoke-WebRequest -Uri https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/.github/patches/flexmetal.png -OutFile flexmetal.png
+          python flexWallpaper.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
       - name: apply theme colors
         shell: pwsh
         run: |
